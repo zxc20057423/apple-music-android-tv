@@ -18,10 +18,11 @@
     hi: '↑ ↓  चुनें   ·   OK  टाइप करें या दबाएँ   ·   वापस जाएँ  रद्द करें',
     ja: '↑ ↓  選択   ·   OK  入力または決定   ·   戻る  キャンセル',
     zh: '↑ ↓  选择   ·   OK  输入或按下   ·   返回  取消',
+    'zh-Hant': '↑ ↓  選擇   ·   OK  輸入或點選   ·   返回  取消',
   };
   const lang = (() => {
     const nl = String(window.__amtvLang || navigator.language || '').toLowerCase(), l = nl.split(/[-_]/)[0];
-    if (l === 'zh' && /hant|-tw|-hk|-mo/.test(nl)) return 'en';                // Simplified only
+    if (l === 'zh' && /hant|-tw|-hk|-mo/.test(nl)) return 'zh-Hant';
     return HINTS[l] ? l : 'en';
   })();
 

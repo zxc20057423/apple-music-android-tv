@@ -676,7 +676,7 @@ public class MainActivity extends Activity {
         /** The interface language picked in Settings ("" = follow the system), for the splash lines. */
         @JavascriptInterface
         public void lang(String l) {
-            if (l != null && l.matches("|[a-z]{2}")) getSharedPreferences("amtv", MODE_PRIVATE).edit().putString("lang", l).apply();
+            if (l != null && l.matches("|[a-z]{2}|zh-Hant")) getSharedPreferences("amtv", MODE_PRIVATE).edit().putString("lang", l).apply();
         }
 
         /**

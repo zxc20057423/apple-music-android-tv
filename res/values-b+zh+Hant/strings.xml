@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="status_starting">正在啟動…</string>
+    <string name="status_opening">正在開啟 Apple Music…</string>
+    <string name="status_interface">正在載入介面…</string>
+    <string name="status_region">正在開啟你所在地區的 Apple Music…</string>
+    <string name="status_play">正在開始播放…</string>
+    <string name="error_open">無法開啟 %1$s</string>
+    <string name="error_retry">按 OK 重試</string>
+</resources>

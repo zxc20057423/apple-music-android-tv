@@ -18,7 +18,7 @@
   const known = (l) => l === 'ru' || !!I18N[l];
   function systemLang() {
     const nl = String(navigator.language || '').toLowerCase(), l = nl.split(/[-_]/)[0];
-    if (l === 'zh') return !/hant|-tw|-hk|-mo/.test(nl) && known('zh') ? 'zh' : 'en';   // Simplified only
+    if (l === 'zh') { const t = /hant|-tw|-hk|-mo/.test(nl); return known(t ? 'zh-Hant' : 'zh') ? (t ? 'zh-Hant' : 'zh') : 'en'; }
     return known(l) ? l : 'en';
   }
   let lang = '';
