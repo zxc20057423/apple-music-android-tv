@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="update_title">更新 AMTV？</string>
+    <string name="update_msg">要從本應用程式的 GitHub Releases 下載並安裝 %1$s 版嗎？目前的登入狀態會保留。</string>
+    <string name="update_ok">下載並安裝</string>
+    <string name="update_cancel">取消</string>
     <string name="status_starting">正在啟動…</string>
     <string name="status_opening">正在開啟 Apple Music…</string>
     <string name="status_interface">正在載入介面…</string>

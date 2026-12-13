@@ -61,6 +61,8 @@ public class MainActivity extends Activity {
     private WebView web;
     private final ArrayList<WebView> popups = new ArrayList<>();
     private Cursor cursor;
+    private Updater updater;
+    private android.app.AlertDialog updateDialog;
     private String pageJs;
     private String signinJs;                                  // remote-friendly look for Apple's sign-in popup
     private boolean siOkDown;
@@ -107,6 +109,8 @@ public class MainActivity extends Activity {
         web = newPage();
         pages.addView(web, FILL);
         web.addJavascriptInterface(new Bridge(), "AmtvNative");
+        updater = new Updater(this, (st, ver, pct, msg) -> web.evaluateJavascript(
+                "window.__tv&&__tv.update&&__tv.update(" + js(st) + "," + js(ver == null ? "" : ver) + "," + pct + "," + js(msg == null ? "" : msg) + ")", null));
         // Under the splash the site loads, the sign-in is restored from cookies and our interface
         // builds its first screen; it lifts when the page says ready (25 s at most, never stuck).
         root = new FrameLayout(this);
@@ -575,6 +579,7 @@ public class MainActivity extends Activity {
                 pages.removeView(web);
                 web.destroy();
                 web = newPage();
+                web.addJavascriptInterface(new Bridge(), "AmtvNative");   // the TV interface (and updater) need it back
                 pages.addView(web, 0, FILL);
                 web.loadUrl(home());
             } else {
@@ -615,7 +620,19 @@ public class MainActivity extends Activity {
         }
     };
 
-    /** What the injected TV interface may ask of the app. Nothing here touches data or the network. */
+    /** The only way a download starts: the user confirms in a native dialog, which no page (or subframe) can click. */
+    private void confirmUpdate() {
+        final Updater.Candidate c = updater.candidate();   // the consent below is for exactly this release
+        if (c == null || (updateDialog != null && updateDialog.isShowing())) return;
+        updateDialog = new android.app.AlertDialog.Builder(this)
+                .setTitle(str("update_title"))
+                .setMessage(str("update_msg", c.ver))
+                .setPositiveButton(str("update_ok"), (d, w) -> updater.install(c))
+                .setNegativeButton(str("update_cancel"), null)
+                .show();
+    }
+
+    /** What the injected TV interface may ask of the app. Nothing here touches data; the network only for the update check/download, which are limited to this fork's GitHub releases. */
     private final class Bridge {
         @JavascriptInterface
         public void mode(String m) {
@@ -640,6 +657,7 @@ public class MainActivity extends Activity {
         public void ready() {
             runOnUiThread(() -> {
                 if (!pageReady) return;
+                updater.replay();
                 int gen = splashGen;
                 web.postVisualStateCallback(0, new WebView.VisualStateCallback() {
                     @Override
@@ -706,6 +724,18 @@ public class MainActivity extends Activity {
                 pageReady = false;
                 web.reload();
             });
+        }
+
+        /** Look for a newer release of this fork on GitHub; the answer comes back through __tv.update. */
+        @JavascriptInterface
+        public void checkUpdate() {
+            runOnUiThread(() -> { if (apple(Uri.parse(String.valueOf(web.getUrl()))) && !(updateDialog != null && updateDialog.isShowing())) updater.check(); });
+        }
+
+        /** Download, verify and install what checkUpdate found (the user pressed OK on it). */
+        @JavascriptInterface
+        public void installUpdate() {
+            runOnUiThread(() -> { if (apple(Uri.parse(String.valueOf(web.getUrl()))) && !updater.recover()) confirmUpdate(); });
         }
 
         @JavascriptInterface
@@ -922,6 +952,8 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        if (updateDialog != null) updateDialog.dismiss();
+        updater.destroy();
         unregisterReceiver(dreams);
         AccessibilityManager am = (AccessibilityManager) getSystemService(ACCESSIBILITY_SERVICE);
         am.removeAccessibilityStateChangeListener(a11yChanged);

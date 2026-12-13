@@ -381,18 +381,53 @@
   S.settings = function (s) {
     const mk = T.mk();
     const item = (label, sub, run) => h('div', { class: 'item f row', onok: run }, h('div', 'tx', h('div', 'a', label), sub ? h('div', 'b', sub) : null));
+    // The update row: its sub line follows the state __tv.update reports (see T.update below).
+    T.updSub = h('div', 'b', T.updText());
+    const upd = h('div', { class: 'item f row', onok: () => {
+      if (/^(available|perm|installing)$/.test(T.upd.state)) T.native.installUpdate();   // perm: granted now? OK retries; installing: bring the installer back or clean up a stale session
+      else if (!/^(checking|downloading)$/.test(T.upd.state)) T.updCheck(false);
+    } }, h('div', 'tx', h('div', 'a', T.t('Проверить обновления')), T.updSub));
     s.page.append(h('h1', null, T.t('Настройки')), h('div', 'list set',
       item(T.t('Режим сайта'), T.t('Сайт Apple Music с курсором. «Назад» вернёт сюда.'), () => T.site()),
       // Every language under its own name: the item can be found from any of them, and each is one step away.
       item(T.t('Язык'), T.LANGS.map((l) => l[1]).join(' · '), () => T.menu(T.t('Язык'), T.LANGS.map(([id, name]) => (
         { label: name, on: id === T.lang, run: () => { if (id !== T.lang) T.setLang(id); } })))),
       item(T.t('Обновить данные'), T.t('Сбросить кэш подборок и медиатеки'), () => { T.forget(''); T.toast(T.t('Кэш сброшен')); }),
+      upd,
       item(T.t('Выйти из Apple ID'), null, () => T.menu(T.t('Выйти из Apple ID?'), [
         { label: T.t('Отмена'), run: () => {} },
         { label: T.t('Выйти'), run: () => mk.unauthorize().then(() => location.reload()) }]))),
       h('div', { class: 'msg', style: 'margin-top:30px;font-size:13px' },
         T.t('Регион: ') + T.sf().toUpperCase() + T.t(' · Apple Music в браузере, интерфейс для пульта.')));
     T.ready(s);
+  };
+
+  // ---------------------------------------------------------------- updates
+
+  T.upd = { state: 'idle', ver: '', pct: 0, msg: '' };
+  T.updText = () => {
+    const u = T.upd;
+    switch (u.state) {
+      case 'checking': return T.t('Проверяю…');
+      case 'uptodate': return T.t('У вас последняя версия (%s)', window.__amtvVersion || '?');
+      case 'available': return T.t('Доступна версия %s — нажмите OK, чтобы скачать и установить', u.ver);
+      case 'downloading': return T.t('Скачиваю обновление… %s%', u.pct);
+      case 'installing': return T.t('Устанавливаю…');
+      case 'perm': return T.t('Разрешите установку из AMTV в открывшихся настройках и повторите');
+      case 'error': return T.t('Не удалось обновить: %s', u.msg);
+      default: return T.t('Версия %s', window.__amtvVersion || '?');
+    }
+  };
+  // quiet = the check at start: it only speaks up when there is an update, never to say "up to date" or fail.
+  T.updCheck = (quiet) => { T.updQuiet = quiet; if (T.native.checkUpdate) T.native.checkUpdate(); };
+  // Called by the app (Updater) on every state change.
+  T.update = (state, ver, pct, msg) => {
+    const quiet = T.updQuiet && /^(uptodate|error)$/.test(state);
+    if (T.updQuiet && state === 'checking') return;
+    T.upd = quiet ? { state: 'idle', ver: '', pct: 0, msg: '' } : { state, ver, pct, msg };
+    if (state === 'available' && T.updQuiet) T.toast(T.t('Доступно обновление %s — Настройки', ver));
+    if (!/^(checking|downloading)$/.test(state)) T.updQuiet = false;
+    if (T.updSub && T.updSub.isConnected) T.updSub.textContent = T.updText();
   };
 
   // ---------------------------------------------------------------- detail pages

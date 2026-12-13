@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">AMTV</string>
+    <string name="update_title">Update AMTV?</string>
+    <string name="update_msg">Download and install version %1$s from this app\'s GitHub releases? Your current sign-in is kept.</string>
+    <string name="update_ok">Download and install</string>
+    <string name="update_cancel">Cancel</string>
     <string name="status_starting">Starting…</string>
     <string name="status_opening">Opening Apple Music…</string>
     <string name="status_interface">Loading the interface…</string>

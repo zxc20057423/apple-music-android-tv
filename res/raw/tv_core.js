@@ -1143,6 +1143,7 @@ h2 { font-size: 18px; font-weight: 600; margin: 0 48px 4px; color: #f2f2f5; whit
     T.booted = true;
     try { performance.setResourceTimingBufferSize(4000); } catch (e) {}   // for diagnosing slow starts
     watchStarts(mk);
+    setTimeout(() => T.updCheck && T.updCheck(true), 6000);   // looks only; never downloads
     setTimeout(warmUp, 2500);
     [0, 3000, 8000, 15000].forEach((ms) => setTimeout(T.paintIcons, ms));
     if (mk.isAuthorized) T.show();
