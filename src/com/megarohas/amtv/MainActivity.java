@@ -95,7 +95,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
-        WebView.setWebContentsDebuggingEnabled(true);         // reachable only through adb
+        WebView.setWebContentsDebuggingEnabled(false);        // debugging stays off in this build
         CookieManager.getInstance().setAcceptCookie(true);
         AccessibilityManager am = (AccessibilityManager) getSystemService(ACCESSIBILITY_SERVICE);
         am.addAccessibilityStateChangeListener(a11yChanged);
